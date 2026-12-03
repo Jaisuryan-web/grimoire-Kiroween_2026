@@ -57,6 +57,29 @@ class TamperBody(BaseModel):
     forge: bool = False
 
 
+# ---- Recovery Models (Section 1 - Requirement Recovery) ----
+class RequirementState(BaseModel):
+    """State tracking for a single requirement."""
+    state: Literal["Pending", "In Progress", "Recovering", "Covered", "Unresolved"] = "Pending"
+    recovery_attempt: int = 0
+    recovery_timestamp: str | None = None
+
+
+class SessionCompletionEvent(BaseModel):
+    """Event payload for session completion."""
+    session_id: str
+    status: Literal["completed", "incomplete", "budget_exhausted", "failed"]
+    metrics: dict
+    requirement_coverage: list[dict]
+
+
+class TechnologyConstraints(BaseModel):
+    """Parsed technology constraints from tech.md."""
+    libraries: list[str]
+    databases: list[str]
+    raw_text: str
+
+
 # ---- LLM output schemas (Section 10.4) ----
 class ArchHyp(BaseModel):
     target: str = ""
@@ -66,7 +89,6 @@ class ArchHyp(BaseModel):
     data_model: str
     rationale: str
     confidence: float = Field(ge=0, le=1)
-
 
 class ArchitectOut(BaseModel):
     hypotheses: list[ArchHyp] = Field(min_length=1, max_length=2)
