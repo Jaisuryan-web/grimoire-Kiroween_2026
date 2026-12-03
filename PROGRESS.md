@@ -11,3 +11,4 @@
 - 2026-12-02 React UI: lanes, agenda, ledger with tamper/forge view, benchmark strip
 - 2026-12-02 Dockerfile, render.yaml, CI, README, submission kit
 - TODO Record replay cache + anchors + benchmark with Groq or Ollama
+- 2026-12-02 Requirement-recovery spec created: requirements.md, design.md, tasks.md with 19 tasks across 5 phases
