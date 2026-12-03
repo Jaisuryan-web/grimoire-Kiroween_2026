@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #090d0c;
+  --color-panel: #0f1614;
+  --color-card: #131c19;
+  --color-line: #1f2b27;
+  --color-muted: #8b9c95;
+  --color-ink: #e6efe9;
+  --color-accent: #86efac;
+  --color-violet: #a78bfa;
+  --color-err: #ef4444;
+  --color-warn: #fbbf24;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); margin: 0; }
+
+@keyframes pulse-red {
+  0% { box-shadow: 0 0 0 0 rgb(239 68 68 / 0.7); }
+  100% { box-shadow: 0 0 0 14px rgb(239 68 68 / 0); }
+}
+@keyframes glow-green {
+  0% { box-shadow: 0 0 0 0 rgb(134 239 172 / 0.7); }
+  100% { box-shadow: 0 0 18px 2px rgb(134 239 172 / 0); }
+}
+@keyframes running {
+  50% { background: rgb(167 139 250 / 0.22); }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes scan {
+  from { background-position: 0 0; }
+  to { background-position: 0 6px; }
+}
+.flash-reject { animation: pulse-red 0.9s ease-out 2; }
+.flash-accept { animation: glow-green 1.2s ease-out 2; }
+.ksi-running { animation: running 1s ease-in-out infinite; }
+.card-enter { animation: enter 0.35s ease-out; }
+.scanlines {
+  background-image: repeating-linear-gradient(0deg, rgb(134 239 172 / 0.035) 0 1px, transparent 1px 3px);
+  animation: scan 0.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-reject, .flash-accept, .ksi-running, .card-enter, .scanlines { animation: none; }
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 4px; }

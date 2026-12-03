@@ -1,0 +1,378 @@
+{
+ "auth": {
+  "spec": "auth",
+  "runs": 3,
+  "mode": "cloud",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "fixtures": false,
+  "date": "2026-12-02",
+  "pipelines": {
+   "baseline": {
+    "violations_remaining": {
+     "median": 1,
+     "min": 1,
+     "max": 2
+    },
+    "conflicts": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "conflicts_resolved": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "requirements_covered": {
+     "median": 4,
+     "min": 4,
+     "max": 4
+    },
+    "llm_calls": {
+     "median": 12,
+     "min": 12,
+     "max": 12
+    },
+    "tokens": {
+     "median": 7049,
+     "min": 7009,
+     "max": 7112
+    },
+    "seconds": {
+     "median": 62.4,
+     "min": 61.0,
+     "max": 62.8
+    },
+    "samples": [
+     {
+      "proposals": 8,
+      "objections": 1,
+      "rejections": 0,
+      "accepted": 0,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 1,
+      "requirements_covered": 4,
+      "requirements_total": 4,
+      "fixtures": 0,
+      "llm_calls": 12,
+      "tokens": 7112,
+      "seconds": 62.8
+     },
+     {
+      "proposals": 8,
+      "objections": 1,
+      "rejections": 0,
+      "accepted": 0,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 2,
+      "requirements_covered": 4,
+      "requirements_total": 4,
+      "fixtures": 0,
+      "llm_calls": 12,
+      "tokens": 7009,
+      "seconds": 61.0
+     },
+     {
+      "proposals": 8,
+      "objections": 2,
+      "rejections": 0,
+      "accepted": 0,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 1,
+      "requirements_covered": 4,
+      "requirements_total": 4,
+      "fixtures": 0,
+      "llm_calls": 12,
+      "tokens": 7049,
+      "seconds": 62.4
+     }
+    ]
+   },
+   "grimoire": {
+    "violations_remaining": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "conflicts": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "conflicts_resolved": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "requirements_covered": {
+     "median": 4,
+     "min": 3,
+     "max": 4
+    },
+    "llm_calls": {
+     "median": 14,
+     "min": 13,
+     "max": 17
+    },
+    "tokens": {
+     "median": 8490,
+     "min": 8373,
+     "max": 10874
+    },
+    "seconds": {
+     "median": 67.7,
+     "min": 65.7,
+     "max": 115.7
+    },
+    "samples": [
+     {
+      "proposals": 10,
+      "objections": 3,
+      "rejections": 0,
+      "accepted": 5,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 0,
+      "requirements_covered": 4,
+      "requirements_total": 4,
+      "fixtures": 0,
+      "llm_calls": 14,
+      "tokens": 8490,
+      "ksis_run": 19,
+      "seconds": 65.7
+     },
+     {
+      "proposals": 13,
+      "objections": 2,
+      "rejections": 1,
+      "accepted": 6,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 0,
+      "requirements_covered": 4,
+      "requirements_total": 4,
+      "fixtures": 0,
+      "llm_calls": 17,
+      "tokens": 10874,
+      "ksis_run": 24,
+      "seconds": 67.7
+     },
+     {
+      "proposals": 10,
+      "objections": 0,
+      "rejections": 3,
+      "accepted": 3,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 0,
+      "requirements_covered": 3,
+      "requirements_total": 4,
+      "fixtures": 0,
+      "llm_calls": 13,
+      "tokens": 8373,
+      "ksis_run": 19,
+      "seconds": 115.7
+     }
+    ]
+   }
+  }
+ },
+ "upload": {
+  "spec": "upload",
+  "runs": 3,
+  "mode": "cloud",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "fixtures": false,
+  "date": "2026-12-02",
+  "pipelines": {
+   "baseline": {
+    "violations_remaining": {
+     "median": 3,
+     "min": 3,
+     "max": 4
+    },
+    "conflicts": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "conflicts_resolved": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "requirements_covered": {
+     "median": 3,
+     "min": 3,
+     "max": 3
+    },
+    "llm_calls": {
+     "median": 9,
+     "min": 9,
+     "max": 11
+    },
+    "tokens": {
+     "median": 5402,
+     "min": 5310,
+     "max": 6623
+    },
+    "seconds": {
+     "median": 59.2,
+     "min": 11.0,
+     "max": 60.4
+    },
+    "samples": [
+     {
+      "proposals": 8,
+      "objections": 3,
+      "rejections": 0,
+      "accepted": 0,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 4,
+      "requirements_covered": 3,
+      "requirements_total": 3,
+      "fixtures": 0,
+      "llm_calls": 11,
+      "tokens": 6623,
+      "seconds": 11.0
+     },
+     {
+      "proposals": 6,
+      "objections": 3,
+      "rejections": 0,
+      "accepted": 0,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 3,
+      "requirements_covered": 3,
+      "requirements_total": 3,
+      "fixtures": 0,
+      "llm_calls": 9,
+      "tokens": 5402,
+      "seconds": 59.2
+     },
+     {
+      "proposals": 6,
+      "objections": 3,
+      "rejections": 0,
+      "accepted": 0,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 3,
+      "requirements_covered": 3,
+      "requirements_total": 3,
+      "fixtures": 0,
+      "llm_calls": 9,
+      "tokens": 5310,
+      "seconds": 60.4
+     }
+    ]
+   },
+   "grimoire": {
+    "violations_remaining": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "conflicts": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "conflicts_resolved": {
+     "median": 0,
+     "min": 0,
+     "max": 0
+    },
+    "requirements_covered": {
+     "median": 1,
+     "min": 1,
+     "max": 2
+    },
+    "llm_calls": {
+     "median": 12,
+     "min": 12,
+     "max": 13
+    },
+    "tokens": {
+     "median": 8624,
+     "min": 8418,
+     "max": 9186
+    },
+    "seconds": {
+     "median": 67.7,
+     "min": 65.4,
+     "max": 110.6
+    },
+    "samples": [
+     {
+      "proposals": 11,
+      "objections": 2,
+      "rejections": 6,
+      "accepted": 2,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 0,
+      "requirements_covered": 2,
+      "requirements_total": 3,
+      "fixtures": 0,
+      "llm_calls": 13,
+      "tokens": 9186,
+      "ksis_run": 21,
+      "seconds": 67.7
+     },
+     {
+      "proposals": 11,
+      "objections": 1,
+      "rejections": 7,
+      "accepted": 1,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 0,
+      "requirements_covered": 1,
+      "requirements_total": 3,
+      "fixtures": 0,
+      "llm_calls": 12,
+      "tokens": 8418,
+      "ksis_run": 20,
+      "seconds": 110.6
+     },
+     {
+      "proposals": 11,
+      "objections": 1,
+      "rejections": 7,
+      "accepted": 1,
+      "conflicts": 0,
+      "conflicts_resolved": 0,
+      "unknowns": 0,
+      "violations_remaining": 0,
+      "requirements_covered": 1,
+      "requirements_total": 3,
+      "fixtures": 0,
+      "llm_calls": 12,
+      "tokens": 8624,
+      "ksis_run": 20,
+      "seconds": 65.4
+     }
+    ]
+   }
+  }
+ }
+}

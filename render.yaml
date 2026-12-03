@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: grimoire
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_MODE
+        value: replay
+      - key: DEMO_SEED
+        value: "1"
+      - key: MAX_KSIS
+        value: "40"
+      - key: LIVE_ENABLED
+        value: "1"
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_API_KEY
+        sync: false   # set in the Render dashboard, never in the repo

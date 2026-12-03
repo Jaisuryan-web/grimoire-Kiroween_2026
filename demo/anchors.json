@@ -1,0 +1,12 @@
+{
+ "auth": {
+  "session_id": "auth-1",
+  "seq": 33,
+  "hash": "7c1cb7267fc08ff8cac462eef335ad6a00eae69e07d8dd251ff284098f4c5a84"
+ },
+ "upload": {
+  "session_id": "upload-2",
+  "seq": 74,
+  "hash": "de014ca6e3b63f8577183ea0969e27ff824f12feeec4e54cf0ff3d6e5017fbbb"
+ }
+}

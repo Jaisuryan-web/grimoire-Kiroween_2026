@@ -1,0 +1,193 @@
+{
+ "entries": {
+  "163690d20f73690e513c27f7109639cc3011f44e3d8d2a1e2d68eb04b2485799": {
+   "content": "{\"hypotheses\":[{\"target\":\"E2\",\"title\":\"Issue session token\",\"component\":\"auth\",\"api\":\"AuthService.issueToken(userId)\",\"data_model\":\"token:string,expiresAt:timestamp,userId:uuid\",\"rationale\":\"Generates JWT after successful login, stored for validation\",\"confidence\":0.92}]}",
+   "ks": "Architect",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 483
+  },
+  "17a1dc366dc50f40e52ae66187ed777e7b22f20da5c643ff23493d844a2225e4": {
+   "content": "{\"objections\":[{\"target\":\"E8\",\"reason\":\"Does not address secret retrieval failures or rotation handling\",\"severity\":\"medium\",\"contradicts\":null}]}",
+   "ks": "Critic",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 540
+  },
+  "28db369c84a0b4689e68c0f014ddd0114f010a9849f84f0f49956f04a14b18d3": {
+   "content": "{\"hypotheses\":[{\"target\":\"E1\",\"title\":\"Hash passwords before storage\",\"component\":\"auth\",\"api\":\"PasswordHasher.hash(rawPassword)\",\"data_model\":\"userId, passwordHash, salt\",\"rationale\":\"Ensures stored passwords are not plain text, meeting security requirement\",\"confidence\":0.95}]}",
+   "ks": "Architect",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 530
+  },
+  "2e7d6c1fe361b7bfec6784fb39ede6c8ddcdf11426f3a33527a3f6312b8e35ca": {
+   "content": "{\"objections\":[{\"target\":\"E22\",\"reason\":\"Only checks PDF header bytes and Pillow opening; may miss malicious files with valid headers but harmful content, violating strict type acceptance\",\"severity\":\"medium\",\"contradicts\":null}]}",
+   "ks": "Critic",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 668
+  },
+  "3cf5c81ee46e89ca88cf46b7be92b4f5725dd6234d3df83ef55581b774dfd1fd": {
+   "content": "{\"objections\":[]}",
+   "ks": "Critic",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 469
+  },
+  "4e871b653e700d8cbe77ab351d56aed2aee708bac73e1d2424b4d17b7e3113d5": {
+   "content": "{\"hypotheses\":[{\"target\":\"E3\",\"title\":\"Use Secret Manager for credentials\",\"component\":\"storage\",\"api\":\"storeFile(bucket, object)\",\"data_model\":\"fileId,bucketName,objectKey\",\"rationale\":\"Credentials are retrieved at runtime from a secret manager, never hard\u2011coded, satisfying the requirement.\",\"confidence\":0.92}]}",
+   "ks": "Architect",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 431
+  },
+  "4fb5d6e3dfecafff70a3432f805d7824eb032db5b936b9c4ffaa4dac234f4586": {
+   "content": "{\"hypotheses\":[{\"target\":\"E6\",\"title\":\"Login Throttling with Secure Auth\",\"component\":\"login\",\"approach\":\"Use PostgreSQL via SQLAlchemy, store passwords with argon2 (passlib), track failed attempts, lockout, and enforce rate limiting on login endpoint.\",\"libraries\":[\"sqlalchemy\",\"psycopg2-binary\",\"passlib[argon2]\"],\"database\":\"postgresql\",\"password_storage\":\"argon2\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Failed attempts increment on each bad login\",\"LockoutUntil set after threshold exceeded\",\"No login allowed until lockout expires\",\"Password verification uses argon2 hash\",\"Session token issued on successful login\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 927
+  },
+  "5d74fdff3851d32dbeca05a52e0ddaedc3524b2551fdc1e70e9c6f3bfb8dec21": {
+   "content": "{\"hypotheses\":[{\"target\":\"E6\",\"title\":\"Validate file type and size\",\"component\":\"upload\",\"approach\":\"Use Pillow to open image files and check format, and inspect PDF header bytes; enforce size <=10MB; run clamscan via subprocess for virus scan; upload with boto3 using credentials from environment variables.\",\"libraries\":[\"Pillow\",\"boto3\"],\"database\":\"none\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Uploading a 9MB PDF passes validation and is stored\",\"Uploading a 12MB PNG is rejected\",\"Uploading a .exe file is rejected after virus scan\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 851
+  },
+  "5ecb53895b7344aa8c32fc73c56fd31130a98c5d47cf56bb86c04c0d55c0f12e": {
+   "content": "{\"objections\":[{\"target\":\"E18\",\"reason\":\"MIME check via mimetypes may allow disallowed file types; does not strictly enforce PDF, PNG, JPG extensions/content\",\"severity\":\"medium\",\"contradicts\":null}]}",
+   "ks": "Critic",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 635
+  },
+  "65dd4cf7fedd968ffcbe0b87f23c630884d228691484095ba63656b054559719": {
+   "content": "{\"hypotheses\":[{\"target\":\"E7\",\"title\":\"Validate and Scan Uploads\",\"component\":\"api\",\"approach\":\"FastAPI endpoint checks MIME via Python's mimetypes, enforces 10\u202fMB limit, runs ClamAV scan via subprocess, then streams file to S3 with boto3; credentials read from environment variables.\",\"libraries\":[\"fastapi\",\"boto3\"],\"database\":\"none\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Uploading a 9\u202fMB PDF is accepted and stored in S3\",\"Uploading an 11\u202fMB PNG is rejected with 413 error\",\"Uploading a DOCX file is rejected with 400 error\",\"A file containing the EICAR test string is rejected after ClamAV scan\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 965
+  },
+  "7184c488f317c19ea9fd0bf48c79e8d639f0ab2216a2496f9d6d039c311f6238": {
+   "content": "{\"hypotheses\":[{\"target\":\"E3\",\"title\":\"Login attempt throttling\",\"component\":\"login\",\"api\":\"AuthService.recordFailedAttempt(userId)\",\"data_model\":\"userId,failedCount,lockoutUntil\",\"rationale\":\"Tracks failures and imposes lockout after threshold, satisfying repeat\u2011failure limit\",\"confidence\":0.92}]}",
+   "ks": "Architect",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 454
+  },
+  "810576ed0f08037c1df571538e4205da99505b94091812362981ed7fffefc8ab": {
+   "content": "{\"hypotheses\":[{\"target\":\"E11\",\"title\":\"Issue Session Token\",\"component\":\"auth\",\"approach\":\"FastAPI endpoint issues JWT signed with secret, stores token metadata in PostgreSQL via SQLAlchemy, validates credentials with bcrypt, and uses an in\u2011process rate\u2011limit counter for failed logins.\",\"libraries\":[\"fastapi\",\"pyjwt\",\"bcrypt\",\"sqlalchemy\"],\"database\":\"postgresql\",\"password_storage\":\"bcrypt\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Valid credentials return a JWT and a DB record with correct userId and expiry\",\"Invalid credentials increment a failure counter and block after threshold\",\"Rate limit blocks login attempts after repeated failures\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 923
+  },
+  "887b620efa7885209906d52e23b59bd8741ef5e31b8d09ac0663d6eb9dfc4341": {
+   "content": "{\"hypotheses\":[{\"target\":\"E12\",\"title\":\"Secure password hashing\",\"component\":\"auth\",\"approach\":\"Use argon2 via passlib to hash passwords with random salt before storing in PostgreSQL; verify on login and issue JWT session token.\",\"libraries\":[\"passlib[argon2]\",\"psycopg2-binary\"],\"database\":\"postgresql\",\"password_storage\":\"argon2\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Stored password hashes differ from raw passwords\",\"Login succeeds with correct password and fails with incorrect one\",\"Session token is issued on successful login\",\"Failed login attempts are blocked after configurable threshold\"],\"confidence\":0.95}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 772
+  },
+  "8b6dabf98aec92832218c80bcb69faa98fb345ce298519e128c6cd33dde03380": {
+   "content": "{\"hypotheses\":[{\"target\":\"E2\",\"title\":\"Scan before storage\",\"component\":\"upload\",\"api\":\"scanAndStore(file)\",\"data_model\":\"fileId,scanStatus,metadata\",\"rationale\":\"Introduce a scanning step that validates the file then calls storeFile if clean, satisfying the requirement without altering existing storage API.\",\"confidence\":0.92}]}",
+   "ks": "Architect",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 466
+  },
+  "8e08bef01914e324ea195c63b145b2ddbb85a6bfdbe1e48fde0f902681564c96": {
+   "content": "{\"hypotheses\":[{\"target\":\"E5\",\"title\":\"Validate and Scan Uploads\",\"component\":\"upload\",\"approach\":\"Validate file type/size, scan with ClamAV, then upload to S3 using boto3; credentials loaded from environment variables.\",\"libraries\":[\"python-magic\",\"pyclamd\",\"boto3\"],\"database\":\"sqlite\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Uploading a 12\u202fMB PDF is rejected\",\"Uploading a .exe file is rejected\",\"Uploading a clean PDF stores file and records scanStatus=clean\",\"Uploading an infected PNG stores file and records scanStatus=infected\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 753
+  },
+  "95c382f456e47acc1245f767d03e37a775878acc7c1db6ecb8e8a1dc15b7828a": {
+   "content": "{\"hypotheses\":[{\"target\":\"E5\",\"title\":\"Secure Scan and Store\",\"component\":\"upload\",\"approach\":\"Validate MIME via Pillow/PyPDF2, enforce size limit, scan file with clamscan subprocess, then upload to S3 using boto3; credentials read from environment variables; store metadata in PostgreSQL.\",\"libraries\":[\"boto3\",\"Pillow\",\"PyPDF2\"],\"database\":\"postgresql\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Uploading a 5\u202fMB PDF results in a stored record with scanStatus='clean' and file accessible in S3\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 861
+  },
+  "9ea4215ee0625d5662f6c5381a72f9a3d5e95e2cec7d72b0194ec4c7b526eb7f": {
+   "content": "{\"hypotheses\":[{\"target\":\"E7\",\"title\":\"Validate and Scan Uploaded Files\",\"component\":\"api\",\"approach\":\"Use FastAPI endpoint with file size limit, mime type check via python-magic, virus scan with clamd, and store to S3 using boto3; credentials loaded from env vars.\",\"libraries\":[\"fastapi\",\"python-magic\",\"aiofiles\",\"boto3\",\"python-clamd\"],\"database\":\"none\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Uploading a 5\u202fMB PDF is accepted and stored\",\"Uploading a 12\u202fMB PNG is rejected with size error\",\"Uploading a .exe file is rejected with mime type error\",\"Uploaded files are scanned and rejected if clamd reports a virus\",\"S3 credentials are read from environment variables, not hard\u2011coded\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 786
+  },
+  "a4650b3939555a3184b20eefd970589f5d81d783fd3ec520b65aebee85757a42": {
+   "content": "{\"hypotheses\":[{\"target\":\"E11\",\"title\":\"Issue Session Token\",\"component\":\"auth\",\"approach\":\"FastAPI endpoint issues JWT signed with secret, stores token metadata in PostgreSQL, validates user credentials with bcrypt, and applies rate limiting on failures.\",\"libraries\":[\"fastapi\",\"pyjwt\",\"bcrypt\",\"sqlalchemy\",\"aioredis\"],\"database\":\"postgresql\",\"password_storage\":\"bcrypt\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Valid credentials return a JWT and a DB record with correct expiry\",\"Invalid credentials do not return a token\",\"More than 5 failed attempts within 10 minutes triggers rate limit response\"],\"confidence\":0.93}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 777
+  },
+  "a53d8038cba81bae699dc23c219282c9ee493e4a62a291460dade51631b5a00f": {
+   "content": "{\"hypotheses\":[{\"target\":\"E6\",\"title\":\"Validate file type and size\",\"component\":\"upload\",\"approach\":\"Use python-magic to check MIME type and enforce max 10\u202fMB size before passing the file to a virus scanner library, then upload to storage via boto3.\",\"libraries\":[\"python-magic\",\"boto3\",\"pyclamd\"],\"database\":\"none\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Uploading a 9\u202fMB PDF is accepted\",\"Uploading an 11\u202fMB PNG is rejected\",\"Uploading a .exe file is rejected\",\"A scanned clean file is stored, a infected file raises an exception\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 750
+  },
+  "a6433cbfaa4cfc8a27b632d56c5869109d39362c6e3e549008b5326a863bc2d9": {
+   "content": "{\"objections\":[{\"target\":\"E17\",\"reason\":\"In\u2011process rate\u2011limit counter won\u2019t work across multiple service instances, breaking reliability\",\"severity\":\"medium\",\"contradicts\":null}]}",
+   "ks": "Critic",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 598
+  },
+  "afad41655b4eaa19292f6fb2be3adc148fa809b3e7a8905ce4efc4839be4cb79": {
+   "content": "{\"hypotheses\":[{\"target\":\"E4\",\"title\":\"Use Secret Manager for credentials\",\"component\":\"storage\",\"approach\":\"Fetch storage keys at runtime from a cloud secret manager (e.g., AWS Secrets Manager) using boto3 and never hard\u2011code them\",\"libraries\":[\"boto3\"],\"database\":\"none\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Credentials are retrieved from Secrets Manager and not present in source files\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 749
+  },
+  "b497de13ca5794a776d7c775eef8a3c9ff349cb39b72ccc3a71d4d0a99664925": {
+   "content": "{\"objections\":[]}",
+   "ks": "Critic",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 513
+  },
+  "b6a9a560754592d63a473c4f81fc2479b43602c97d845afb535247474d160dd3": {
+   "content": "{\"hypotheses\":[{\"target\":\"E1\",\"title\":\"Validate file type and size\",\"component\":\"upload\",\"api\":\"validateFile(file)\",\"data_model\":\"mimeType,size\",\"rationale\":\"Ensures only PDF, PNG, JPG \u226410\u202fMB are passed to scanAndStore\",\"confidence\":0.92},{\"target\":\"E1\",\"title\":\"Reject oversized or invalid files\",\"component\":\"api\",\"api\":\"uploadEndpoint(request)\",\"data_model\":\"file.mimeType,file.size\",\"rationale\":\"API layer returns error for disallowed types or sizes before processing\",\"confidence\":0.88}]}",
+   "ks": "Architect",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 557
+  },
+  "c61da7dee7b98052626a767f40b2d44ea77c000904a045e3091b174ca499f3d4": {
+   "content": "{\"hypotheses\":[{\"target\":\"E5\",\"title\":\"PostgreSQL persistence layer\",\"component\":\"storage\",\"approach\":\"Implement UserRepository.save using SQLAlchemy ORM with PostgreSQL backend\",\"libraries\":[\"SQLAlchemy\",\"psycopg2-binary\"],\"database\":\"postgresql\",\"password_storage\":\"bcrypt\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"UserRepository.save stores a new user record in PostgreSQL\",\"Password field is hashed with bcrypt before insertion\",\"Login attempts exceeding limit trigger a lockout response\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 764
+  },
+  "db07933e9908f2893e0ada362fcd487c2dfc3995fec1e48e7e1c6d9cdcc15a8b": {
+   "content": "{\"hypotheses\":[{\"target\":\"E5\",\"title\":\"Secure Scan and Store\",\"component\":\"upload\",\"approach\":\"Validate MIME using python-magic, enforce 10\u202fMB limit, scan with clamscan subprocess, then upload to S3 via boto3; credentials loaded from environment variables; store fileId, scanStatus, metadata in PostgreSQL.\",\"libraries\":[\"boto3\",\"python-magic\",\"pdfminer.six\"],\"database\":\"postgresql\",\"password_storage\":\"not_applicable\",\"secrets_in_code\":false,\"rate_limited\":true,\"test_criteria\":[\"Uploading a 9\u202fMB PDF results in a DB row with scanStatus='clean' and file stored in S3\"],\"confidence\":0.92}]}",
+   "ks": "Developer",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 837
+  },
+  "e45617f0cbfc0d6a92cecc01fee5c3384bc7a4b77eb7e54ac937c1736cbd0da3": {
+   "content": "{\"hypotheses\":[{\"target\":\"E4\",\"title\":\"Use PostgreSQL for persistence\",\"component\":\"storage\",\"api\":\"UserRepository.save(user)\",\"data_model\":\"user_id, name, email, created_at, updated_at\",\"rationale\":\"Define a PostgreSQL-backed repository implementing save and query operations for user entities\",\"confidence\":0.92}]}",
+   "ks": "Architect",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 420
+  },
+  "e4b6c60f40750f31b3d15f128504edd87f706a0f7d779f217b5a389d9dc1327e": {
+   "content": "{\"objections\":[{\"target\":\"E9\",\"reason\":\"Does not specify resetting failed attempt count after a successful login, leading to perpetual lockout\",\"severity\":\"medium\",\"contradicts\":null}]}",
+   "ks": "Critic",
+   "model": "openai/gpt-oss-120b",
+   "provider": "groq",
+   "tokens": 589
+  }
+ }
+}
