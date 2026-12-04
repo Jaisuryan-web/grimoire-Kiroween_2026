@@ -106,3 +106,70 @@ def get_entries(session_id: str, level: int | None = None, status: str | None = 
             sql += f" AND {col}=?"
             args.append(val)
     return [_row(r) for r in db.query(sql + " ORDER BY rowid", tuple(args))]
+
+
+def update_requirement_state(req_id: str, new_state: str, increment_recovery: bool = False) -> dict:
+    """Commit requirement state and its ledger block together under the shared lock."""
+    transitions = {"Pending": {"In Progress"}, "In Progress": {"Recovering", "Covered", "Unresolved"},
+                   "Recovering": {"In Progress", "Covered", "Unresolved"}, "Covered": set(), "Unresolved": set()}
+    with db.LOCK:
+        req = get_entry(req_id)
+        if not req or req["level"] != 0:
+            raise ValueError(f"not an L0 requirement: {req_id}")
+        content = dict(req["content"])
+        old = content.get("state", "Pending")
+        count = content.get("recovery_attempt", 0)
+        if new_state not in transitions[old]:
+            raise ValueError(f"invalid transition: {old} -> {new_state}")
+        if increment_recovery and new_state != "Recovering":
+            raise ValueError("increment_recovery only valid for Recovering")
+        if new_state == "Recovering":
+            if not increment_recovery:
+                raise ValueError("Recovering requires increment")
+            if count >= 2:
+                raise ValueError("recovery_attempt already at max (2)")
+            count += 1
+            content["recovery_timestamp"] = clock.now()
+        if new_state == "Unresolved" and count != 2:
+            raise ValueError("Unresolved requires two recovery attempts")
+        content.update(state=new_state, recovery_attempt=count)
+        payload = dict(requirement_id=req_id, old_state=old, new_state=new_state, recovery_attempt=count)
+        conn = db.get()
+        try:
+            conn.execute("UPDATE entries SET content_json=? WHERE id=?", (json.dumps(content), req_id))
+            last = conn.execute("SELECT seq, hash FROM ledger ORDER BY seq DESC LIMIT 1").fetchone()
+            seq, prev = (last["seq"]+1, last["hash"]) if last else (1, ledger.GENESIS)
+            ts = clock.now()
+            h = ledger.block_hash(prev, seq, ts, "requirement.state_changed", payload)
+            conn.execute("INSERT INTO ledger VALUES (?,?,?,?,?,?,?)", (seq, req["session_id"], ts,
+                         "requirement.state_changed", ledger.canonical(payload), prev, h))
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        req = get_entry(req_id)
+    events.emit(dict(type="requirement."+new_state.lower().replace(" ", "_"), session_id=req["session_id"],
+                     entry=req, ledger_seq=seq, **payload))
+    return req
+
+
+def get_requirement_state(req_id: str) -> dict:
+    """
+    Get requirement state summary with backward compatibility for legacy requirements.
+    
+    Returns:
+        {
+            "state": "Pending" | "In Progress" | "Recovering" | "Covered" | "Unresolved",
+            "recovery_attempt": int,
+            "recovery_timestamp": str | None
+        }
+    """
+    req = get_entry(req_id)
+    if not req:
+        return {"state": "Unknown", "recovery_attempt": 0, "recovery_timestamp": None}
+    
+    return {
+        "state": req["content"].get("state", "Pending"),
+        "recovery_attempt": req["content"].get("recovery_attempt", 0),
+        "recovery_timestamp": req["content"].get("recovery_timestamp")
+    }

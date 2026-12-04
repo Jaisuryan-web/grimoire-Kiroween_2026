@@ -8,3 +8,7 @@ frontend/dist
 .git
 .hypothesis
 .pytest_cache
+
+.gvenv
+*.backup
+fix_blackboard*.py
