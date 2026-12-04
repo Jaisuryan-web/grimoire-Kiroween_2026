@@ -1,4 +1,5 @@
 """Developer KS: L1 design -> L2 implementation; revises rejected L2 entries (LLM)."""
+from backend.config import settings
 from backend import blackboard, llm
 from backend.ks.base import KnowledgeSource, brief, dumps, system_prompt
 from backend.models import DeveloperOut
@@ -44,7 +45,11 @@ class Developer(KnowledgeSource):
         if old:
             payload["previous_proposal"] = brief(old, ("approach", "libraries", "database", "password_storage"))
             payload["rejection_messages"] = rejection_messages(old["id"])
-        out = llm.complete(self.name, system_prompt("developer"), dumps(payload), DeveloperOut,
+        system = system_prompt("developer")
+        if session["llm_mode"] != "replay" and not settings().record:
+            from backend.ks.base import constraints_prompt
+            system += "\n" + constraints_prompt()
+        out = llm.complete(self.name, system, dumps(payload), DeveloperOut,
                            session["llm_mode"], session["id"])
         h = out.hypotheses[0]
         content = h.model_dump(exclude={"target", "confidence"})

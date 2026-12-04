@@ -108,99 +108,48 @@ def get_entries(session_id: str, level: int | None = None, status: str | None = 
     return [_row(r) for r in db.query(sql + " ORDER BY rowid", tuple(args))]
 
 
-def update_requirement_state(req_id: str, new_state: str, 
-                            increment_recovery: bool = False) -> dict:
-    """
-    Update requirement state and optionally increment recovery_attempt.
-    
-    Valid transitions:
-    - Pending ? In Progress (when first L1 created)
-    - In Progress ? Recovering (first recovery, increment_recovery=True sets recovery_attempt=1)
-    - In Progress ? Covered (when L2 accepted)
-    - In Progress ? Unresolved (second recovery failure, recovery_attempt already >= 1)
-    - Recovering ? In Progress (when new alternative L1 created)
-    - Recovering ? Covered (when alternative L2 accepted)
-    - Recovering ? Unresolved (alternative also fails, recovery_attempt already >= 1)
-    
-    Args:
-        req_id: L0 entry ID
-        new_state: Target state
-        increment_recovery: If True, increment recovery_attempt (only for Recovering transition)
-        
-    Returns:
-        Updated L0 entry
-        
-    Raises:
-        ValueError: If transition is invalid or recovery_attempt would exceed 2
-    """
-    req = get_entry(req_id)
-    if not req or req["level"] != 0:
-        raise ValueError(f"not an L0 requirement: {req_id}")
-    
-    old_state = req["content"].get("state", "Pending")
-    recovery_attempt = req["content"].get("recovery_attempt", 0)
-    
-    # Validate transition
-    valid_transitions = {
-        "Pending": {"In Progress"},
-        "In Progress": {"Recovering", "Covered", "Unresolved"},
-        "Recovering": {"In Progress", "Covered", "Unresolved"},
-        "Covered": set(),  # terminal
-        "Unresolved": set(),  # terminal
-    }
-    
-    if new_state not in valid_transitions[old_state]:
-        raise ValueError(
-            f"invalid transition: {old_state} ? {new_state} for {req_id}"
-        )
-    
-    # Validate recovery increment logic
-    if increment_recovery:
-        if new_state != "Recovering":
-            raise ValueError(
-                f"increment_recovery only valid for Recovering transition, got {new_state}"
-            )
-        if recovery_attempt >= 2:
-            raise ValueError(
-                f"recovery_attempt already at max (2) for {req_id}, cannot increment"
-            )
-    
-    # Update content
-    content = {**req["content"]}
-    content["state"] = new_state
-    if increment_recovery:
-        content["recovery_attempt"] = recovery_attempt + 1
-        content["recovery_timestamp"] = clock.now()
-    
-    # Persist via content_json update in single transaction
+def update_requirement_state(req_id: str, new_state: str, increment_recovery: bool = False) -> dict:
+    """Commit requirement state and its ledger block together under the shared lock."""
+    transitions = {"Pending": {"In Progress"}, "In Progress": {"Recovering", "Covered", "Unresolved"},
+                   "Recovering": {"In Progress", "Covered", "Unresolved"}, "Covered": set(), "Unresolved": set()}
     with db.LOCK:
-        db.execute(
-            "UPDATE entries SET content_json=? WHERE id=?",
-            (json.dumps(content), req_id)
-        )
         req = get_entry(req_id)
-        blk = ledger.append(
-            "requirement.state_changed",
-            {
-                "requirement_id": req_id,
-                "old_state": old_state,
-                "new_state": new_state,
-                "recovery_attempt": content.get("recovery_attempt", 0)
-            },
-            req["session_id"]
-        )
-    
-    # Emit event only after transaction commits
-    events.emit({
-        "type": f"requirement.{new_state.lower().replace(' ', '_')}",
-        "session_id": req["session_id"],
-        "requirement_id": req_id,
-        "old_state": old_state,
-        "new_state": new_state,
-        "recovery_attempt": content.get("recovery_attempt", 0),
-        "ledger_seq": blk["seq"]
-    })
-    
+        if not req or req["level"] != 0:
+            raise ValueError(f"not an L0 requirement: {req_id}")
+        content = dict(req["content"])
+        old = content.get("state", "Pending")
+        count = content.get("recovery_attempt", 0)
+        if new_state not in transitions[old]:
+            raise ValueError(f"invalid transition: {old} -> {new_state}")
+        if increment_recovery and new_state != "Recovering":
+            raise ValueError("increment_recovery only valid for Recovering")
+        if new_state == "Recovering":
+            if not increment_recovery:
+                raise ValueError("Recovering requires increment")
+            if count >= 2:
+                raise ValueError("recovery_attempt already at max (2)")
+            count += 1
+            content["recovery_timestamp"] = clock.now()
+        if new_state == "Unresolved" and count != 2:
+            raise ValueError("Unresolved requires two recovery attempts")
+        content.update(state=new_state, recovery_attempt=count)
+        payload = dict(requirement_id=req_id, old_state=old, new_state=new_state, recovery_attempt=count)
+        conn = db.get()
+        try:
+            conn.execute("UPDATE entries SET content_json=? WHERE id=?", (json.dumps(content), req_id))
+            last = conn.execute("SELECT seq, hash FROM ledger ORDER BY seq DESC LIMIT 1").fetchone()
+            seq, prev = (last["seq"]+1, last["hash"]) if last else (1, ledger.GENESIS)
+            ts = clock.now()
+            h = ledger.block_hash(prev, seq, ts, "requirement.state_changed", payload)
+            conn.execute("INSERT INTO ledger VALUES (?,?,?,?,?,?,?)", (seq, req["session_id"], ts,
+                         "requirement.state_changed", ledger.canonical(payload), prev, h))
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        req = get_entry(req_id)
+    events.emit(dict(type="requirement."+new_state.lower().replace(" ", "_"), session_id=req["session_id"],
+                     entry=req, ledger_seq=seq, **payload))
     return req
 
 

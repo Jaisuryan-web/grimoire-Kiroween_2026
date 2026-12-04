@@ -90,11 +90,11 @@ def test_valid_transition_recovering_to_covered():
 
 
 def test_valid_transition_in_progress_to_unresolved():
-    """Test second recovery failure: In Progress ? Unresolved (recovery_attempt >= 1)."""
+    """Test second recovery failure: In Progress -> Unresolved (recovery_attempt = 2)."""
     sess = blackboard.create_session("test", "replay")
     req = blackboard.add_entry(
         sess["id"], 0, "fact", "Test requirement",
-        {"text": "WHEN x THE system SHALL y", "state": "In Progress", "recovery_attempt": 1},
+        {"text": "WHEN x THE system SHALL y", "state": "In Progress", "recovery_attempt": 2},
         "TestKS"
     )
     

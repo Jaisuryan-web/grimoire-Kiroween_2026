@@ -57,8 +57,10 @@ def provider_for(mode: str) -> tuple[str, str]:
 
 
 def _client(mode: str):
-    from openai import OpenAI
     s = settings()
+    if mode == "cloud" and not s.groq_api_key:
+        raise LLMOutputError("GROQ_API_KEY is not set")
+    from openai import OpenAI
     if mode == "cloud":
         if not s.groq_api_key:
             raise LLMOutputError("GROQ_API_KEY is not set")

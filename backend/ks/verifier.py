@@ -1,4 +1,5 @@
 """Verifier KS: deterministic rules, no LLM. Writes L3 decisions and emits rule.fired."""
+from backend.config import settings
 from backend import blackboard, events
 from backend.ks.base import KnowledgeSource
 from backend.rules import engine
@@ -31,6 +32,24 @@ class Verifier(KnowledgeSource):
         for r in results:
             if r.verdict not in ("PASS", "NA"):
                 _fire(session["id"], r.rule_id, r.verdict, trigger["id"], r.message)
+        if session["llm_mode"] != "replay" and not settings().record:
+            from backend.ks.developer import revision_depth, MAX_REVISIONS
+            design = blackboard.get_entry(trigger["target_id"])
+            req = blackboard.get_entry(design["target_id"]) if design else None
+            if req and blackboard.get_requirement_state(req["id"])["state"] == "In Progress":
+                if not reject:
+                    blackboard.update_requirement_state(req["id"], "Covered")
+                else:
+                    designs = blackboard.get_entries(session["id"], level=1, target_id=req["id"], status="open")
+                    def exhausted(d):
+                        proposals = blackboard.get_entries(session["id"], level=2, target_id=d["id"], kind="hypothesis")
+                        active = [p for p in proposals if p["status"] != "superseded"]
+                        return bool(active) and all(p["status"] == "rejected" and revision_depth(p) >= MAX_REVISIONS for p in active)
+                    if designs and all(exhausted(d) for d in designs):
+                        for d in designs:
+                            blackboard.update_entry(d["id"], status="rejected")
+                        count = blackboard.get_requirement_state(req["id"])["recovery_attempt"]
+                        blackboard.update_requirement_state(req["id"], "Recovering" if count < 2 else "Unresolved", count < 2)
         return [decision]
 
 

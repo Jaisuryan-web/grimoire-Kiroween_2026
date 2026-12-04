@@ -103,10 +103,6 @@ def constraints_prompt() -> str:
     
     Returns formatted string ready to append to system prompts.
     """
-    tc = technology_constraints()
-    return f"""
-Technology Constraints (rule ARC-002):
-Approved libraries: {', '.join(tc['libraries'])}
-Approved databases: {', '.join(tc['databases'])}
-Use ONLY these technologies. Proposals with other libraries/databases will be rejected.
-""".strip()
+    from backend.rules.engine import allow_list
+    libs, dbs = allow_list()
+    return "Technology Constraints\nApproved libraries: " + ", ".join(sorted(libs)) + "\nApproved databases: " + ", ".join(sorted(dbs)) + "\nUse ONLY approved technologies (ARC-002)."

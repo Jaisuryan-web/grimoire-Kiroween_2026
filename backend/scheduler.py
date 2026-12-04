@@ -69,10 +69,11 @@ def run_session(session_id: str, max_ksis: int | None = None, ks_list: list[Know
     ks_by_name = {k.name: k for k in (ks_list or registry(sess["spec_name"], fixtures))}
     pending = deque(blackboard.get_entries(session_id))
     seen = {(i["ks"], i["trigger_entry"]) for i in agenda(session_id)}
+    recovery_seen = set()
     history: list[tuple[str, str]] = []
 
     def listener(evt: dict) -> None:
-        if evt.get("session_id") == session_id and evt["type"] in ("entry.created", "entry.updated"):
+        if evt.get("session_id") == session_id and (evt["type"] in ("entry.created", "entry.updated") or evt["type"] == "requirement.recovering"):
             pending.append(evt["entry"])
 
     events.subscribe(listener)
@@ -84,9 +85,13 @@ def run_session(session_id: str, max_ksis: int | None = None, ks_list: list[Know
             while pending:
                 e = blackboard.get_entry(pending.popleft()["id"])
                 for ks in ks_by_name.values():
-                    if (ks.name, e["id"]) not in seen and ks.precondition(e):
+                    recovery_key = (e["id"], e["content"].get("recovery_attempt"))
+                    recovering = session["llm_mode"] != "replay" and not settings().record and ks.name == "Architect" and e["level"] == 0 and e["content"].get("state") == "Recovering"
+                    if ((recovering and recovery_key not in recovery_seen) or (not recovering and (ks.name, e["id"]) not in seen)) and ks.precondition(e):
+                        if recovering:
+                            recovery_seen.add(recovery_key)
                         seen.add((ks.name, e["id"]))
-                        n = len(seen)
+                        n = len(agenda(session_id)) + 1
                         db.execute("INSERT INTO agenda (id, session_id, ks, trigger_entry, priority, state, created_at)"
                                    " VALUES (?,?,?,?,?,?,?)", (f"{session_id}:K{n}", session_id, ks.name, e["id"],
                                                                priority(ks, e, clock.now()), "queued", e["created_at"]))
