@@ -131,8 +131,13 @@ def run_session(session_id: str, max_ksis: int | None = None, ks_list: list[Know
         m = metrics.compute(session_id)
         m["ksis_run"] = len(history)
         blk = ledger.append("session.done", {"session_id": session_id, "metrics": m}, session_id)
-        blackboard.set_session(session_id, status="done")
-        events.emit({"type": "session.done", "session_id": session_id, "metrics": m,
+        # Preserve recorded replay status and ledger payloads; classify new live runs.
+        status = "done"
+        if session["llm_mode"] != "replay" and not s.record:
+            if m["requirements_covered"] < m["requirements_total"]:
+                status = "budget_exhausted" if queued and (len(history) >= max_ksis or used >= s.token_budget) else "incomplete"
+        blackboard.set_session(session_id, status=status)
+        events.emit({"type": "session.done", "session_id": session_id, "metrics": m, "status": status,
                      "ledger_head": {"seq": blk["seq"], "hash": blk["hash"]}})
         return m
     except Exception:

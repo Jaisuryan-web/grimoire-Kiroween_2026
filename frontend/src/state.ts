@@ -62,7 +62,7 @@ function onEvent(s: State, ev: any): State {
     case "llm.call":
       return { ...s, lastLlm: { provider: ev.provider, model: ev.model, tokens: ev.tokens } };
     case "session.done":
-      return { ...s, metrics: ev.metrics, session: { ...s.session, status: "done" } };
+      return { ...s, metrics: ev.metrics, session: { ...s.session, status: ev.status ?? "done" } };
     default:
       return s;
   }

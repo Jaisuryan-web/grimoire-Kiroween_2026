@@ -15,6 +15,7 @@ export const api = {
   sessions: () => req<Session[]>("/sessions"),
   createSession: (spec: string, mode: "replay" | "live") => req<Session>("/sessions", post({ spec, mode })),
   run: (id: string, max_ksis = 40) => req(`/sessions/${id}/run`, post({ max_ksis })),
+  plan: (id: string) => req<{ markdown: string }>(`/sessions/${id}/plan`),
   entries: (id: string) => req<Entry[]>(`/sessions/${id}/entries`),
   agenda: (id: string) => req<AgendaItem[]>(`/sessions/${id}/agenda`),
   metrics: (id: string) => req<Metrics>(`/sessions/${id}/metrics`),
