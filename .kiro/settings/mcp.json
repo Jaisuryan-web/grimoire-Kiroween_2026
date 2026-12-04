@@ -1,9 +1,16 @@
+
 {
   "mcpServers": {
     "grimoire": {
-      "command": ".venv/Scripts/python",
+      "command": "D:/GRIMOIRE/grimoire-Kiroween_2026/.gvenv/Scripts/python.exe",
       "args": ["-m", "backend.mcp_server"],
-      "env": { "LLM_MODE": "replay", "DB_PATH": "grimoire-mcp.db", "REPLAY_STEP_DELAY": "0" }
+      "env": {
+        "LLM_MODE": "replay",
+        "DB_PATH": "D:/GRIMOIRE/grimoire-Kiroween_2026/grimoire-mcp.db",
+        "REPLAY_STEP_DELAY": "0"
+      },
+      "disabled": false,
+      "autoApprove": []
     }
   }
 }
