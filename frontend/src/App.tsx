@@ -83,7 +83,7 @@ export default function App() {
 
   // Poll while running so missed WebSocket completion events cannot strand the UI.
   useEffect(() => {
-    if (!busy || !sessionId) return;
+    if ((!busy && s.session?.status !== "running") || !sessionId) return;
     const timer = window.setInterval(async () => {
       try {
         const current = (await api.sessions()).find(x => x.id === sessionId);
@@ -93,7 +93,7 @@ export default function App() {
       } catch { /* retry on next poll */ }
     }, 2500);
     return () => window.clearInterval(timer);
-  }, [busy, sessionId, load]);
+  }, [busy, sessionId, load, s.session?.status]);
 
   const exportPlan = async () => {
     if (!sessionId) return;
@@ -133,12 +133,7 @@ export default function App() {
   return (
     <div className="flex min-h-full flex-col">
       <Header spec={spec} onSpec={setSpec} onRun={run} busy={busy} live={live} session={s.session}
-        metrics={s.metrics} bench={bench} connected={connected} error={error} />
-      {s.session && entries.some((e) => e.is_fixture) && (
-        <p className="bg-warn/10 px-5 py-1 text-xs text-warn">
-          FIXTURE: the LegacyAgent proposal is a disclosed, seeded test proposal (no LLM). All other proposals come from the model{s.session.mode === "replay" ? " (recorded responses replayed)" : ""}.
-        </p>
-      )}
+        fixture={entries.some(e => e.is_fixture)} connected={connected} error={error} />
       <nav className="view-nav" aria-label="Dashboard view"><div><button aria-pressed={view === "overview"} onClick={() => setView("overview")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg> Overview</button><button aria-pressed={view === "advanced"} onClick={() => setView("advanced")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg> Advanced blackboard</button></div><span>GRIMOIRE / CONTROL ROOM</span></nav>
       {view === "overview" ? <Overview state={s} entries={entries} anchorSource={anchor?.source ?? "none"} onVerify={verify} onTamper={tamper} onClear={() => dispatch({type:"verify",verify:null})} onExport={exportPlan} bench={bench} spec={spec} busy={busy}/> : <div className="advanced-scroll"><main className="grid min-h-0 flex-1 gap-2 p-2" style={{ gridTemplateColumns: "55fr 20fr 25fr", gridTemplateRows: "minmax(0, 1fr)" }}>
         <Lanes entries={entries} flash={s.flash} />

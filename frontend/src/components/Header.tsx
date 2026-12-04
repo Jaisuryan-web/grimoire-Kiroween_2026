@@ -1,4 +1,4 @@
-import type { LiveStatus, Metrics, Session } from "../types";
+import type { LiveStatus, Session } from "../types";
 
 interface Props {
   spec: string;
@@ -7,20 +7,13 @@ interface Props {
   busy: boolean;
   live: LiveStatus | null;
   session: Session | null;
-  metrics: Metrics | null;
-  bench: Record<string, any> | null;
+  fixture: boolean;
   connected: boolean;
   error: string | null;
 }
 
-const chips: [keyof Metrics, string][] = [
-  ["proposals", "proposals"], ["objections", "objections"], ["rejections", "rejections"],
-  ["accepted", "accepted"], ["conflicts", "conflicts"], ["unknowns", "unknowns"],
-];
-
-export function Header({ spec, onSpec, onRun, busy, live, session, metrics, bench, connected, error }: Props) {
+export function Header({ spec, onSpec, onRun, busy, live, session, fixture, connected, error }: Props) {
   const isLive = session?.mode === "live";
-  const b = bench?.[spec]?.pipelines;
   return (
     <header className="border-b border-line bg-panel px-5 py-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -47,26 +40,16 @@ export function Header({ spec, onSpec, onRun, busy, live, session, metrics, benc
           {isLive ? "LIVE" : "REPLAY"}
         </span>
         <span className="text-xs text-muted">
-          {live?.enabled ? `${live.runs_left_today} live runs left today` : `live off${live?.reason ? `: ${live.reason}` : ""}`}
+          {live?.enabled ? `${live.runs_left_today} live runs left today` : "Live unavailable"}
         </span>
         <span className={`ml-auto text-xs ${connected ? "text-accent" : "text-err"}`}>
           {connected ? "● connected" : "● reconnecting"}
         </span>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs text-muted">{session ? `${session.id} · ${session.status}` : "no session"}</span>
-        {chips.map(([k, label]) => (
-          <span key={k} className="rounded border border-line bg-card px-2 py-0.5 text-xs">
-            <b className="font-mono text-accent">{metrics?.[k] ?? 0}</b> {label}
-          </span>
-        ))}
-        {metrics && (
-          <span className="rounded border border-line bg-card px-2 py-0.5 text-xs">
-            <b className="font-mono text-accent">{metrics.requirements_covered}/{metrics.requirements_total}</b> requirements
-          </span>
-        )}
-        <span className="ml-auto text-xs text-muted">{b ? "Historical benchmark available in Overview" : "Benchmark not recorded"}</span>
-      </div>
+      {fixture && <details className="mt-2 text-xs text-warn">
+        <summary className="cursor-pointer w-fit">Demo fixture · disclosure</summary>
+        <p className="mt-1 max-w-3xl">The LegacyAgent proposal is a seeded test proposal (no LLM). Other model proposals {isLive ? "use live inference" : "use recorded responses"}.</p>
+      </details>}
       {error && <p role="alert" className="mt-2 text-sm text-err">{error}</p>}
     </header>
   );
