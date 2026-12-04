@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { api } from "./api";
+import { JuryLanding, JuryGuide } from "./components/JuryGuide";
 import { Overview } from "./components/Overview";
 import { Agenda } from "./components/Agenda";
 import { Header } from "./components/Header";
@@ -12,6 +13,8 @@ import type { Anchor, LiveStatus } from "./types";
 export default function App() {
   const [s, dispatch] = useReducer(reducer, initial);
   const [view, setView] = useState<"overview" | "advanced">("overview");
+  const [landing, setLanding] = useState(true);
+  const [guided, setGuided] = useState(false);
   const [spec, setSpec] = useState("auth");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,11 +133,13 @@ export default function App() {
 
   const entries = useMemo(() => Object.values(s.entries), [s.entries]);
 
+  if (landing) return <JuryLanding onStart={() => { setSpec("auth"); setView("overview"); setGuided(true); setLanding(false); }} onExplore={() => setLanding(false)} />;
   return (
     <div className="flex min-h-full flex-col">
-      <Header spec={spec} onSpec={setSpec} onRun={run} busy={busy} live={live} session={s.session}
+      <Header onHome={() => { setGuided(false); setLanding(true); }} spec={spec} onSpec={(value) => { setGuided(false); setSpec(value); }} onRun={run} busy={busy} live={live} session={s.session}
         fixture={entries.some(e => e.is_fixture)} connected={connected} error={error} />
-      <nav className="view-nav" aria-label="Dashboard view"><div><button aria-pressed={view === "overview"} onClick={() => setView("overview")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg> Overview</button><button aria-pressed={view === "advanced"} onClick={() => setView("advanced")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg> Advanced blackboard</button></div><span>GRIMOIRE / CONTROL ROOM</span></nav>
+      <nav className="view-nav" aria-label="Dashboard view"><div><button className="dashboard-home" onClick={() => { setGuided(false); setLanding(true); }}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/></svg> Home</button><button aria-pressed={view === "overview"} onClick={() => setView("overview")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg> Overview</button><button aria-pressed={view === "advanced"} onClick={() => setView("advanced")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg> Advanced blackboard</button></div></nav>
+      {guided && <JuryGuide state={s} busy={busy} onRun={() => { if (spec === "auth") void run("replay"); }} onView={setView} onClose={() => setGuided(false)} onExport={exportPlan} onVerify={verify} onTamper={tamper} />}
       {view === "overview" ? <Overview state={s} entries={entries} anchorSource={anchor?.source ?? "none"} onVerify={verify} onTamper={tamper} onClear={() => dispatch({type:"verify",verify:null})} onExport={exportPlan} bench={bench} spec={spec} busy={busy}/> : <div className="advanced-scroll"><main className="grid min-h-0 flex-1 gap-2 p-2" style={{ gridTemplateColumns: "55fr 20fr 25fr", gridTemplateRows: "minmax(0, 1fr)" }}>
         <Lanes entries={entries} flash={s.flash} />
         <Agenda items={s.agenda} />
